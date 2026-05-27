@@ -1,0 +1,36 @@
+# Q20 — docker-compose.yml: postgres db + Spring Boot app
+# ---------------------------------------------------------
+
+version: "3.9"
+
+services:
+
+  # (a) Database service using postgres:15
+  db:
+    image: postgres:15
+    container_name: postgres_db
+    environment:
+      POSTGRES_DB: mydb          
+      POSTGRES_USER: myuser      
+      POSTGRES_PASSWORD: mypass  
+    ports:
+      - "5432:5432"               
+    volumes:
+      - pgdata:/var/lib/postgresql/data  
+
+  # (b) Spring Boot application service
+  app:
+    image: myapp:latest           
+    container_name: spring_app
+    ports:
+      - "8080:8080"              
+    environment:
+     
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/mydb
+      SPRING_DATASOURCE_USERNAME: myuser
+      SPRING_DATASOURCE_PASSWORD: mypass
+    depends_on:
+      - db                       
+
+volumes:
+  pgdata:                         
